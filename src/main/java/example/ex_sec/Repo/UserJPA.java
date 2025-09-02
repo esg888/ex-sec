@@ -1,5 +1,6 @@
-package example.ex_sec;
+package example.ex_sec.Repo;
 
+import example.ex_sec.Entity.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UserJPA extends JpaRepository<UserEntity, Long> {

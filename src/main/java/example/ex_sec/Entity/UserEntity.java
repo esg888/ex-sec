@@ -1,6 +1,8 @@
-package example.ex_sec;
+package example.ex_sec.Entity;
 import jakarta.persistence.*;
 import lombok.*;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Entity
@@ -24,5 +26,9 @@ public class UserEntity {
 
     @Column(unique = true, nullable = false)
     private String email;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @Builder.Default
+    private List<UserRoleEntity> roles = new ArrayList<>();
 
  }

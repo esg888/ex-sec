@@ -1,0 +1,14 @@
+.git
+.gitignore
+.idea
+*.iml
+*.log
+build/
+out/
+gradle/
+.gradle/
+gradlew
+gradlew.bat
+Dockerfile
+docker-compose.yml
+README.md
