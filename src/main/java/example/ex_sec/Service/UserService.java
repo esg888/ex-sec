@@ -2,7 +2,6 @@ package example.ex_sec.Service;
 import example.ex_sec.Entity.UserEntity;
 import example.ex_sec.Repo.UserJPA;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -12,18 +11,20 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserService {
 
-    @Autowired
-    private UserJPA userJPA;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private final UserJPA userJPA;
+    private final PasswordEncoder passwordEncoder;
 
     public UserEntity save(UserEntity userEntity) {
+        // null
+        if (userEntity.getPassword() == null) {
+            throw new IllegalArgumentException("Password cannot be null");
+        }
+        // Кодируем
         userEntity.setPassword(passwordEncoder.encode(userEntity.getPassword()));
-        UserEntity savedUserEntity = userJPA.save(userEntity);
-        return savedUserEntity;
+        return userJPA.save(userEntity);
     }
 
-
-    public List<UserEntity> getAllUsers() {return userJPA.findAll();}
+    public List<UserEntity> getAllUsers() {
+        return userJPA.findAll();
+    }
 }

@@ -1,42 +1,47 @@
 package example.ex_sec.Controller;
 
+import example.ex_sec.DTO.UserRequest;
+import example.ex_sec.DTO.UserResponse;
 import example.ex_sec.Entity.UserEntity;
+import example.ex_sec.Mapper.UserMapper;
 import example.ex_sec.Service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping
+@RequestMapping("/api")
 public class AuthController {
 
     private final UserService userService;
+    private final UserMapper userMapper;
 
-    @Autowired
-    private final PasswordEncoder passwordEncoder;
-
-
-    @PostMapping("/api/reg")
-
-    public ResponseEntity<?> registerUser(@RequestBody UserEntity userEntity) {
-        System.out.println("Controller go!");
+    @PostMapping("/reg")
+    public ResponseEntity<?> registerUser(@Valid @RequestBody UserRequest userRequest) {
         try {
+            System.out.println("Request password: " + userRequest.getPassword()); // Debug
+            UserEntity userEntity = userMapper.toEntity(userRequest);
+            System.out.println("Entity password: " + userEntity.getPassword()); // Debug
+
             userService.save(userEntity);
-            return ResponseEntity.ok().body("user registered");
+            UserResponse response = userMapper.toResponse(userEntity);
+            return ResponseEntity.ok().body(response);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
-    //Для теста потом убрать
-    @GetMapping("/api/users")
-    @PreAuthorize("hasAnyRole('ROLE_USER')")
-    public List<UserEntity> getAllUsers() {
-        return userService.getAllUsers();
+
+    @GetMapping("/users")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<UserResponse> getAllUsers() {
+        return userService.getAllUsers().stream()
+                .map(userMapper::toResponse)
+                .collect(Collectors.toList());
     }
 }

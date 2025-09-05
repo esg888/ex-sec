@@ -4,16 +4,14 @@ import lombok.*;
 import java.util.ArrayList;
 import java.util.List;
 
-
 @Entity
 @Table(name = "users")
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
+@AllArgsConstructor // Добавьте эту аннотацию
 @Builder
 public class UserEntity {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -31,4 +29,4 @@ public class UserEntity {
     @Builder.Default
     private List<UserRoleEntity> roles = new ArrayList<>();
 
- }
+   }

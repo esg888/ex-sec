@@ -3,6 +3,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -16,11 +18,21 @@ public class UserRoleEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Enumerated(EnumType.STRING) // Сохраняем enum как строку в БД
-    private RoleType role;       // Тип поля - RoleType, не String!
+    @Enumerated(EnumType.STRING)
+    private RoleType role;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
-    private UserEntity user;  // Было userEntity
+    private UserEntity user;
 
+    //  для установки связи
+    public void setUser(UserEntity user) {
+        this.user = user;
+        if (user.getRoles() == null) {
+            user.setRoles(new ArrayList<>());
+        }
+        if (!user.getRoles().contains(this)) {
+            user.getRoles().add(this);
+        }
+    }
 }
