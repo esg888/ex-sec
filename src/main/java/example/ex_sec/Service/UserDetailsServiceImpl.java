@@ -1,0 +1,29 @@
+package example.ex_sec.Service;
+
+import example.ex_sec.Entity.UserEntity;
+import example.ex_sec.Repo.UserJPA;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class UserDetailsServiceImpl implements UserDetailsService {
+    private final UserJPA userJPA;
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        UserEntity user = userJPA.findByName(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        return org.springframework.security.core.userdetails.User.builder()
+                .username(user.getName())
+                .password(user.getPassword())
+                .roles(user.getRoles().stream()
+                        .map(role -> role.getRole().name().replace("ROLE_", ""))
+                        .toArray(String[]::new))
+                .build();
+    }
+}
