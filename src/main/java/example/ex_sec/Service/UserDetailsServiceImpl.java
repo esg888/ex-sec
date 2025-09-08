@@ -22,7 +22,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .username(user.getName())
                 .password(user.getPassword())
                 .roles(user.getRoles().stream()
-                        .map(role -> role.getRole().name().replace("ROLE_", ""))
+                        .map(role -> role.getRole().name()) // Оставляем как есть
                         .toArray(String[]::new))
                 .build();
     }

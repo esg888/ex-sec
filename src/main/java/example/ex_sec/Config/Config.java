@@ -25,7 +25,7 @@ public class Config {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/reg/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/user/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN") // Изменено
                         .anyRequest().authenticated()
                 )
                 .userDetailsService(userDetailsService) // Добавьте эту строку
