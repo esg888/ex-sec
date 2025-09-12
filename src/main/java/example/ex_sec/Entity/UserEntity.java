@@ -3,13 +3,12 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.util.ArrayList;
 import java.util.List;
-
 @Entity
 @Table(name = "users")
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor // Добавьте эту аннотацию
+@AllArgsConstructor
 @Builder
 public class UserEntity {
     @Id
@@ -25,8 +24,17 @@ public class UserEntity {
     @Column(unique = true, nullable = false)
     private String email;
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    @Builder.Default
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
     private List<UserRoleEntity> roles = new ArrayList<>();
 
-   }
+    public void setRoles(List<UserRoleEntity> roles) {
+        this.roles = roles;
+        if (roles != null) {
+            for (UserRoleEntity role : roles) {
+                if (role != null) {
+                    role.setUser(this);
+                }
+            }
+        }
+    }
+}

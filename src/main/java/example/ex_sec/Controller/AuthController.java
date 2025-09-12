@@ -16,13 +16,13 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api")
+@RequestMapping("/api/reg")
 public class AuthController {
 
     private final UserService userService;
     private final UserMapper userMapper;
 
-    @PostMapping("/reg")
+    @PostMapping
     public ResponseEntity<?> registerUser(@Valid @RequestBody UserRequest userRequest) {
         try {
             System.out.println("Request password: " + userRequest.getPassword()); // Debug
@@ -37,11 +37,5 @@ public class AuthController {
         }
     }
 
-    @GetMapping("/users")
-    @PreAuthorize("hasRole('ADMIN')")
-    public List<UserResponse> getAllUsers() {
-        return userService.getAllUsers().stream()
-                .map(userMapper::toResponse)
-                .collect(Collectors.toList());
-    }
+
 }

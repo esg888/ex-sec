@@ -18,11 +18,12 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         UserEntity user = userJPA.findByName(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
+        // Убираем префикс ROLE_ для .roles()
         return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getName())
                 .password(user.getPassword())
                 .roles(user.getRoles().stream()
-                        .map(role -> role.getRole().name()) // Оставляем как есть
+                        .map(role -> role.getRole().name().replace("ROLE_", "")) // <--- ВАЖНО!
                         .toArray(String[]::new))
                 .build();
     }

@@ -1,6 +1,10 @@
 package example.ex_sec.Service;
+import example.ex_sec.DTO.UserRequest;
 import example.ex_sec.Entity.UserEntity;
+import example.ex_sec.Entity.UserRoleEntity;
+import example.ex_sec.Mapper.UserMapper;
 import example.ex_sec.Repo.UserJPA;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,16 +19,52 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     public UserEntity save(UserEntity userEntity) {
-        // null
         if (userEntity.getPassword() == null) {
             throw new IllegalArgumentException("Password cannot be null");
         }
-        // Кодируем
         userEntity.setPassword(passwordEncoder.encode(userEntity.getPassword()));
+        // ВАЖНО: форсируем вызов setRoles (если roles не пустой)
+        userEntity.setRoles(userEntity.getRoles());
         return userJPA.save(userEntity);
     }
 
     public List<UserEntity> getAllUsers() {
         return userJPA.findAll();
+    }
+
+    public UserEntity findById(Long id) {
+        return userJPA.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
+    }
+
+    public UserEntity updateUser(Long id, UserRequest userRequest, UserMapper userMapper) {
+        UserEntity existingUser = findById(id);
+
+        existingUser.setName(userRequest.getName());
+        existingUser.setEmail(userRequest.getEmail());
+        if (userRequest.getPassword() != null && !userRequest.getPassword().isEmpty()) {
+            existingUser.setPassword(passwordEncoder.encode(userRequest.getPassword()));
+        }
+
+         List<UserRoleEntity> newRoles = userMapper.mapRoles(userRequest.getRoles());
+
+         existingUser.getRoles().removeIf(role ->
+                newRoles.stream().noneMatch(r -> r.getRole().equals(role.getRole()))
+        );
+
+        for (UserRoleEntity newRole : newRoles) {
+            boolean exists = existingUser.getRoles().stream()
+                    .anyMatch(role -> role.getRole().equals(newRole.getRole()));
+            if (!exists) {
+                newRole.setUser(existingUser);
+                existingUser.getRoles().add(newRole);
+            }
+        }
+
+        return userJPA.save(existingUser);
+    }
+
+    public void deleteUser(Long id) {
+        userJPA.deleteById(id);
     }
 }

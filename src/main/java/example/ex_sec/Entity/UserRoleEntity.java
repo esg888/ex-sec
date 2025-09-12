@@ -25,14 +25,8 @@ public class UserRoleEntity {
     @JoinColumn(name = "user_id")
     private UserEntity user;
 
-    //  для установки связи
     public void setUser(UserEntity user) {
         this.user = user;
-        if (user.getRoles() == null) {
-            user.setRoles(new ArrayList<>());
-        }
-        if (!user.getRoles().contains(this)) {
-            user.getRoles().add(this);
-        }
     }
+
 }
