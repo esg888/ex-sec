@@ -13,15 +13,15 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "hotels", uniqueConstraints = {
-        @UniqueConstraint(columnNames = "name", name = "unique_hotel_name")
+        @UniqueConstraint(columnNames = "nameRoomResponse", name = "unique_hotel_name")
 })
 public class Hotel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long idHotel;
 
     @Column(nullable = false, length = 255)
-    private String name;
+    private String nameHotel;
 
     @Column(nullable = false, length = 255)
     private String title;
@@ -41,6 +41,6 @@ public class Hotel {
     @Column(name = "number_of_ratings", nullable = false)
     private Integer numberOfRatings;
 
-    @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Room> rooms = new ArrayList<>();
+    @OneToMany(mappedBy = "hotelByRoom", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Room> roomsOfHotel = new ArrayList<>();
 }

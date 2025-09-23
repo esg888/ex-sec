@@ -34,7 +34,7 @@ public class UserService {
 
     public UserEntity findById(Long id) {
         return userJPA.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("User not found with id: " + id));
+                .orElseThrow(() -> new EntityNotFoundException("User not found with idBookingResponse: " + id));
     }
 
     public UserEntity updateUser(Long id, UserRequest userRequest, UserMapper userMapper) {

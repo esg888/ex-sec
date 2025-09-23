@@ -27,14 +27,14 @@ public class UserController {
                 .collect(Collectors.toList());
     }
 
-    // Получить пользователя по id
+    // Получить пользователя по idBookingResponse
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public UserResponse getUserById(@PathVariable("id") Long id) {
         return userMapper.toResponse(userService.findById(id));
     }
 
-    // Обновить пользователя по id
+    // Обновить пользователя по idBookingResponse
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public UserResponse updateUser(@PathVariable("id") Long id, @RequestBody @Valid UserRequest userRequest) {
@@ -42,7 +42,7 @@ public class UserController {
         return userMapper.toResponse(updated);
     }
 
-    // Удалить пользователя по id
+    // Удалить пользователя по idBookingResponse
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public void deleteUser(@PathVariable("id") Long id) {

@@ -25,10 +25,19 @@ public class Config {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/reg/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN") // Изменено
+
+                        // Гостевые/авторизованные пользователи могут просматривать списки/детали
+                        .requestMatchers(HttpMethod.GET, "/api/hotels/**").permitAll()
+
+                        // Администратор — создание/обновление/удаление
+                        .requestMatchers(HttpMethod.POST, "/api/hotels/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/hotels/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/hotels/**").hasRole("ADMIN")
+
+                        // Прочие приватные эндпойнты
                         .anyRequest().authenticated()
                 )
-                .userDetailsService(userDetailsService) // Добавьте эту строку
+                .userDetailsService(userDetailsService)
                 .httpBasic(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable());
         return http.build();

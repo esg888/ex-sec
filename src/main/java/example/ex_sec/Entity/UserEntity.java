@@ -25,6 +25,7 @@ public class UserEntity {
     private String email;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
+    @Builder.Default
     private List<UserRoleEntity> roles = new ArrayList<>();
 
     public void setRoles(List<UserRoleEntity> roles) {
