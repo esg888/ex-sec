@@ -13,7 +13,7 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "hotels", uniqueConstraints = {
-        @UniqueConstraint(columnNames = "nameRoomResponse", name = "unique_hotel_name")
+        @UniqueConstraint(columnNames = "name_hotel", name = "unique_hotel_name")
 })
 public class Hotel {
     @Id
