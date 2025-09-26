@@ -36,7 +36,7 @@ public class Hotel {
     private Double distanceFromCenter;
 
     @Column(nullable = false)
-    private Integer rating; // 1-5
+    private Double rating; // 1-5
 
     @Column(name = "number_of_ratings", nullable = false)
     private Integer numberOfRatings;

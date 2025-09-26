@@ -6,6 +6,8 @@ import example.ex_sec.Mapper.UserMapper;
 import example.ex_sec.Service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -18,23 +20,20 @@ public class UserController {
     private final UserService userService;
     private final UserMapper userMapper;
 
-    // Получить всех пользователей
-    @GetMapping("/all")
-    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public List<UserResponse> getAllUsers() {
         return userService.getAllUsers().stream()
                 .map(userMapper::toResponse)
                 .collect(Collectors.toList());
     }
 
-    // Получить пользователя по idBookingResponse
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public UserResponse getUserById(@PathVariable("id") Long id) {
         return userMapper.toResponse(userService.findById(id));
     }
 
-    // Обновить пользователя по idBookingResponse
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public UserResponse updateUser(@PathVariable("id") Long id, @RequestBody @Valid UserRequest userRequest) {
@@ -42,7 +41,6 @@ public class UserController {
         return userMapper.toResponse(updated);
     }
 
-    // Удалить пользователя по idBookingResponse
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public void deleteUser(@PathVariable("id") Long id) {

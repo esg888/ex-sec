@@ -13,28 +13,41 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class Config {
+
     private final UserDetailsService userDetailsService;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
+                        // Регистрация доступна всем без авторизации
                         .requestMatchers("/api/reg/**").permitAll()
 
-                        // Гостевые/авторизованные пользователи могут просматривать списки/детали
-                        .requestMatchers(HttpMethod.GET, "/api/hotels/**").permitAll()
+                        // отели доступ к getAllHotels и getHotelById - только для USER и ADMIN
+                        .requestMatchers(HttpMethod.GET, "/api/hotels").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/hotels/*").hasAnyRole("USER", "ADMIN") // Например, /api/hotels/1
+                        .requestMatchers(HttpMethod.POST, "/api/hotels", "/api/hotels/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/hotels", "/api/hotels/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/hotels", "/api/hotels/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/hotels/*/rating").hasAnyRole("USER","ADMIN") // Использует одиночный *
+                        //комнаты
+                        .requestMatchers(HttpMethod.GET, "/api/rooms").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/rooms/*").hasAnyRole("USER", "ADMIN") // Например, /api/hotels/1
+                        .requestMatchers(HttpMethod.POST, "/api/rooms", "/api/rooms/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/rooms", "/api/rooms/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/rooms", "/api/rooms/*").hasRole("ADMIN")
 
-                        // Администратор — создание/обновление/удаление
-                        .requestMatchers(HttpMethod.POST, "/api/hotels/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/hotels/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/hotels/**").hasRole("ADMIN")
 
-                        // Прочие приватные эндпойнты
+                        // Просмотр пользователей - USER и ADMIN
+                        .requestMatchers(HttpMethod.GET, "/api/users", "/api/users/*").hasAnyRole("USER", "ADMIN")
+
+                        // Все остальные запросы требуют аутентификации
                         .anyRequest().authenticated()
                 )
                 .userDetailsService(userDetailsService)

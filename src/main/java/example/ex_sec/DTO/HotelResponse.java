@@ -16,7 +16,7 @@ public class HotelResponse {
     private String city;
     private String address;
     private Double distanceFromCenter;
-    private Integer rating;
+    private Double rating;
     private Integer numberOfRatings;
     // При необходимости можно добавить List<Long> roomIds; для привязки существующих комнат
 }

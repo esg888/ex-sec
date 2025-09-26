@@ -6,7 +6,10 @@ import example.ex_sec.Mapper.HotelMapper;
 import example.ex_sec.Repo.HotelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,5 +60,22 @@ public class HotelService {
 
     public void deleteHotel(Long id) {
         hotelRepository.deleteById(id);
+    }
+
+       @Transactional
+    public Hotel updateRating(Long hotelId, Double newMark) {
+        Hotel hotel = hotelRepository.findById(hotelId)
+                .orElseThrow(() -> new IllegalArgumentException("Hotel not found with id: " + hotelId));
+
+        Double currentRating = hotel.getRating();
+        Integer numberOfRatings = hotel.getNumberOfRatings();
+        double totalRating = currentRating * numberOfRatings;
+                totalRating = totalRating - currentRating + newMark;
+        double newRatingRaw = totalRating / numberOfRatings;
+        BigDecimal rounded = new BigDecimal(newRatingRaw).setScale(1, RoundingMode.HALF_UP);
+        Double newRating = rounded.doubleValue();
+        hotel.setRating(newRating);
+        hotel.setNumberOfRatings(numberOfRatings + 1);
+        return hotelRepository.save(hotel);
     }
 }
