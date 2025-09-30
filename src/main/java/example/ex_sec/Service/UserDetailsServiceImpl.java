@@ -1,7 +1,7 @@
 package example.ex_sec.Service;
 
 import example.ex_sec.Entity.UserEntity;
-import example.ex_sec.Repo.UserJPA;
+import example.ex_sec.Repo.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -11,11 +11,11 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class UserDetailsServiceImpl implements UserDetailsService {
-    private final UserJPA userJPA;
+    private final UserRepository userRepository;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        UserEntity user = userJPA.findByName(username)
+        UserEntity user = userRepository.findByName(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         // Убираем префикс ROLE_ для .roles()

@@ -14,3 +14,4 @@ public class BookingRequest {
     private Long roomId;
     private Long userId;
 }
+

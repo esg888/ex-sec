@@ -3,7 +3,7 @@ import example.ex_sec.DTO.UserRequest;
 import example.ex_sec.Entity.UserEntity;
 import example.ex_sec.Entity.UserRoleEntity;
 import example.ex_sec.Mapper.UserMapper;
-import example.ex_sec.Repo.UserJPA;
+import example.ex_sec.Repo.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,7 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserService {
 
-    private final UserJPA userJPA;
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserEntity save(UserEntity userEntity) {
@@ -25,15 +25,15 @@ public class UserService {
         userEntity.setPassword(passwordEncoder.encode(userEntity.getPassword()));
         // ВАЖНО: форсируем вызов setRoles (если roles не пустой)
         userEntity.setRoles(userEntity.getRoles());
-        return userJPA.save(userEntity);
+        return userRepository.save(userEntity);
     }
 
     public List<UserEntity> getAllUsers() {
-        return userJPA.findAll();
+        return userRepository.findAll();
     }
 
     public UserEntity findById(Long id) {
-        return userJPA.findById(id)
+        return userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with idBookingResponse: " + id));
     }
 
@@ -61,10 +61,10 @@ public class UserService {
             }
         }
 
-        return userJPA.save(existingUser);
+        return userRepository.save(existingUser);
     }
 
     public void deleteUser(Long id) {
-        userJPA.deleteById(id);
+        userRepository.deleteById(id);
     }
 }
