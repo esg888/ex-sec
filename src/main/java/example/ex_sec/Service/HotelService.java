@@ -2,9 +2,15 @@ package example.ex_sec.Service;
 import example.ex_sec.DTO.HotelRequest;
 import example.ex_sec.Entity.Hotel;
 import example.ex_sec.DTO.HotelResponse;
+import example.ex_sec.Entity.HotelFilter;
+import example.ex_sec.Filter.HotelSpecification;
 import example.ex_sec.Mapper.HotelMapper;
+import example.ex_sec.Repo.HotelRepoSpec;
 import example.ex_sec.Repo.HotelRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,7 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class HotelService {
+public class HotelService implements HotelRepoSpec {
 
     @Autowired
     private HotelRepository hotelRepository;
@@ -77,5 +83,12 @@ public class HotelService {
         hotel.setRating(newRating);
         hotel.setNumberOfRatings(numberOfRatings + 1);
         return hotelRepository.save(hotel);
+    }
+
+    @Override
+    public Page<HotelResponse> findHotels(HotelFilter filter, Pageable pageable) {
+        Specification<Hotel> spec = HotelSpecification.byFilter(filter);
+        Page<Hotel> page = hotelRepository.findAll(spec, pageable);
+        return page.map(hotelMapper::toResponse);
     }
 }

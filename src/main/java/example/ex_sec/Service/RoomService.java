@@ -4,11 +4,17 @@ import example.ex_sec.DTO.RoomRequest;
 import example.ex_sec.DTO.RoomResponse;
 import example.ex_sec.Entity.Hotel;
 import example.ex_sec.Entity.Room;
+import example.ex_sec.Entity.RoomFilter;
+import example.ex_sec.Filter.RoomSpecification;
 import example.ex_sec.Mapper.RoomMapper;
 import example.ex_sec.Repo.HotelRepository;
+import example.ex_sec.Repo.RoomRepoSpec;
 import example.ex_sec.Repo.RoomRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -16,11 +22,18 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class RoomService {
+public class RoomService implements RoomRepoSpec {
 
     private final RoomRepository roomRepository;
     private final HotelRepository hotelRepository;
     private final RoomMapper roomMapper;
+
+    @Override
+    public Page<RoomResponse> findRooms(RoomFilter filter, Pageable pageable) {
+        Specification<Room> spec = RoomSpecification.byFilter(filter);
+        Page<Room> page = roomRepository.findAll(spec, pageable);
+        return page.map(roomMapper::toResponse);
+    }
 
     public RoomResponse createRoom(RoomRequest request) {
         Hotel hotel = hotelRepository.findById(request.getHotelId())

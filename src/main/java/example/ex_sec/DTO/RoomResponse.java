@@ -19,6 +19,6 @@ public class RoomResponse {
     private Integer roomNumber;
     private BigDecimal price;
     private Integer maxGuests;
-    private List<LocalDate> unavailableDates;
+    private List<LocalDate> unavailableDates; // дата заезда и дата выезда;
     private Long hotelId;
 }

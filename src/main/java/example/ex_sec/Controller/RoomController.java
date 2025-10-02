@@ -1,10 +1,12 @@
 package example.ex_sec.Controller;
-
-
 import example.ex_sec.DTO.RoomRequest;
 import example.ex_sec.DTO.RoomResponse;
+import example.ex_sec.Entity.RoomFilter;
 import example.ex_sec.Service.RoomService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -52,5 +54,15 @@ public class RoomController {
     public ResponseEntity<List<RoomResponse>> getAllRooms() {
         List<RoomResponse> rooms = roomService.getAllRooms();
         return ResponseEntity.ok(rooms);
+    }
+
+    @GetMapping("/filter")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    public Page<RoomResponse> getRooms(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size,
+            @ModelAttribute RoomFilter filter) {
+        Pageable pageable = PageRequest.of(page, size);
+        return roomService.findRooms(filter, pageable);
     }
 }
