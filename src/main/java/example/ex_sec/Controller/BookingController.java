@@ -20,7 +20,7 @@ public class BookingController {
 
     @PostMapping
     public ResponseEntity<BookingResponse> createBooking(@RequestBody @Valid BookingRequest request) {
-        BookingResponse response = bookingService.createBooking(request);
+             BookingResponse response = bookingService.createBooking(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

@@ -8,7 +8,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-
 @Entity
 @Table(name = "rooms")
 @Getter
@@ -49,5 +48,6 @@ public class Room {
     private Hotel hotelByRoom;
 
     @OneToMany(mappedBy = "roomBooking", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<Booking> bookingsOfRooms = new ArrayList<>();
 }

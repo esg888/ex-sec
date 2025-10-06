@@ -23,25 +23,32 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class RoomService implements RoomRepoSpec {
-
     private final RoomRepository roomRepository;
     private final HotelRepository hotelRepository;
     private final RoomMapper roomMapper;
 
-    @Override
-    public Page<RoomResponse> findRooms(RoomFilter filter, Pageable pageable) {
-        Specification<Room> spec = RoomSpecification.byFilter(filter);
-        Page<Room> page = roomRepository.findAll(spec, pageable);
-        return page.map(roomMapper::toResponse);
-    }
-
+    // В методе createRoom убедитесь, что unavailableDates инициализируется
     public RoomResponse createRoom(RoomRequest request) {
         Hotel hotel = hotelRepository.findById(request.getHotelId())
                 .orElseThrow(() -> new EntityNotFoundException("Hotel not found with id " + request.getHotelId()));
 
         Room room = roomMapper.toEntity(request, hotel);
+
+        // Инициализируем список, если он null
+        if (room.getUnavailableDates() == null) {
+            room.setUnavailableDates(new ArrayList<>());
+        }
+
         Room savedRoom = roomRepository.save(room);
         return roomMapper.toResponse(savedRoom);
+    }
+
+    // Остальные методы без изменений
+    @Override
+    public Page<RoomResponse> findRooms(RoomFilter filter, Pageable pageable) {
+        Specification<Room> spec = RoomSpecification.byFilter(filter);
+        Page<Room> page = roomRepository.findAll(spec, pageable);
+        return page.map(roomMapper::toResponse);
     }
 
     public RoomResponse getRoomById(Long id) {
@@ -57,15 +64,20 @@ public class RoomService implements RoomRepoSpec {
         Hotel hotel = hotelRepository.findById(request.getHotelId())
                 .orElseThrow(() -> new EntityNotFoundException("Hotel not found with id " + request.getHotelId()));
 
-        // Обновляем поля
         existingRoom.setNameRoom(request.getNameRoom());
         existingRoom.setDescription(request.getDescription());
         existingRoom.setRoomNumber(request.getRoomNumber());
         existingRoom.setPrice(request.getPrice());
         existingRoom.setMaxGuests(request.getMaxGuests());
-        existingRoom.setUnavailableDates(new ArrayList<>(request.getUnavailableDates()));
-        existingRoom.setHotelByRoom(hotel);
 
+        // Убеждаемся, что список инициализирован
+        if (request.getUnavailableDates() != null) {
+            existingRoom.setUnavailableDates(new ArrayList<>(request.getUnavailableDates()));
+        } else {
+            existingRoom.setUnavailableDates(new ArrayList<>());
+        }
+
+        existingRoom.setHotelByRoom(hotel);
         Room updatedRoom = roomRepository.save(existingRoom);
         return roomMapper.toResponse(updatedRoom);
     }
