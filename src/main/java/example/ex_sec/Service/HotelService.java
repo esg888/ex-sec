@@ -48,8 +48,7 @@ public class HotelService implements HotelRepoSpec {
         Optional<Hotel> optionalHotel = hotelRepository.findById(id);
         if (optionalHotel.isPresent()) {
             Hotel existingHotel = optionalHotel.get();
-            // Update the fields of existingHotel with the values from hotelRequest
-            existingHotel.setNameHotel(hotelRequest.getNameHotel());
+                      existingHotel.setNameHotel(hotelRequest.getNameHotel());
             existingHotel.setTitle(hotelRequest.getTitle());
             existingHotel.setCity(hotelRequest.getCity());
             existingHotel.setAddress(hotelRequest.getAddress());
@@ -69,21 +68,29 @@ public class HotelService implements HotelRepoSpec {
     }
 
        @Transactional
-    public Hotel updateRating(Long hotelId, Double newMark) {
-        Hotel hotel = hotelRepository.findById(hotelId)
-                .orElseThrow(() -> new IllegalArgumentException("Hotel not found with id: " + hotelId));
+       public Hotel updateRating(Long hotelId, Double newMark) {
+                    if (newMark > 5) {
+               newMark = 5.0;
+           } else if (newMark < 1) {
+               newMark = 1.0;
+           }
 
-        Double currentRating = hotel.getRating();
-        Integer numberOfRatings = hotel.getNumberOfRatings();
-        double totalRating = currentRating * numberOfRatings;
-                totalRating = totalRating - currentRating + newMark;
-        double newRatingRaw = totalRating / numberOfRatings;
-        BigDecimal rounded = new BigDecimal(newRatingRaw).setScale(1, RoundingMode.HALF_UP);
-        Double newRating = rounded.doubleValue();
-        hotel.setRating(newRating);
-        hotel.setNumberOfRatings(numberOfRatings + 1);
-        return hotelRepository.save(hotel);
-    }
+           Hotel hotel = hotelRepository.findById(hotelId)
+                   .orElseThrow(() -> new IllegalArgumentException("Hotel not found with id: " + hotelId));
+
+           Double currentRating = hotel.getRating();
+           Integer numberOfRatings = hotel.getNumberOfRatings();
+           double totalRating = currentRating * numberOfRatings;
+                      totalRating += newMark;
+              numberOfRatings++;
+           double newRatingRaw = totalRating / numberOfRatings;
+           BigDecimal rounded = new BigDecimal(newRatingRaw).setScale(1, RoundingMode.HALF_UP);
+           Double newRating = rounded.doubleValue();
+           hotel.setRating(newRating);
+           hotel.setNumberOfRatings(numberOfRatings);
+           return hotelRepository.save(hotel);
+       }
+
 
     @Override
     public Page<HotelResponse> findHotels(HotelFilter filter, Pageable pageable) {

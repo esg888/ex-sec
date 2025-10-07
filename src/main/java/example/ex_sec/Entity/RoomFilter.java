@@ -19,5 +19,6 @@ public class RoomFilter {
     private BigDecimal priceTo;
     private Integer maxGuests;
     private Long hotelId;
-    private List<LocalDate> unavailableDates;
+    private LocalDate checkIn;
+    private LocalDate checkOut;
 }

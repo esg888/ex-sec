@@ -5,6 +5,7 @@ import example.ex_sec.DTO.BookingResponse;
 import example.ex_sec.Entity.Booking;
 import example.ex_sec.Entity.Room;
 import example.ex_sec.Entity.UserEntity;
+import example.ex_sec.Exception.BookingConflictException;
 import example.ex_sec.Mapper.BookingMapper;
 import example.ex_sec.Repo.BookingRepository;
 import example.ex_sec.Repo.RoomRepository;
@@ -37,21 +38,36 @@ public class BookingService {
         UserEntity user = userRepository.findById(request.getUserId())
                 .orElseThrow(() -> new EntityNotFoundException("User not found with id " + request.getUserId()));
 
-        checkBookingOverlap(null, room.getIdRoom(), request.getCheckIn(), request.getCheckOut());
-
-        // Генерируем список дат между checkIn и checkOut
+        // между checkIn и checkOut
         List<LocalDate> bookingDates = DateUtils.getDatesBetween(request.getCheckIn(), request.getCheckOut());
 
-        // Проверяем, нет ли конфликтующих дат
         checkDateAvailability(room, bookingDates);
+
+        checkBookingOverlap(null, room.getIdRoom(), request.getCheckIn(), request.getCheckOut());
 
         Booking booking = bookingMapper.toEntity(request, room, user);
         Booking saved = bookingRepository.save(booking);
 
-        // Обновляем список недоступных дат комнаты
         updateRoomUnavailableDates(room, bookingDates, true);
 
         return bookingMapper.toResponse(saved);
+    }
+
+    private void checkDateAvailability(Room room, List<LocalDate> requestedDates) {
+        Set<LocalDate> unavailableDates = new HashSet<>(room.getUnavailableDates());
+
+        for (LocalDate date : requestedDates) {
+            if (unavailableDates.contains(date)) {
+                throw new BookingConflictException("Бронь невозможна. Комната недоступна на дату: " + date);
+            }
+        }
+    }
+
+    private void checkBookingOverlap(Long bookingIdToExclude, Long roomId, LocalDate checkIn, LocalDate checkOut) {
+        List<Booking> overlappingBookings = bookingRepository.findOverlappingBookings(roomId, checkIn, checkOut, bookingIdToExclude);
+        if (!overlappingBookings.isEmpty()) {
+            throw new BookingConflictException("Бронь невозможна. Выбранные даты пересекаются с существующим бронированием для этой комнаты");
+        }
     }
 
     public BookingResponse updateBooking(Long idBooking, BookingRequest request) {
@@ -119,15 +135,6 @@ public class BookingService {
         roomRepository.save(room);
     }
 
-    private void checkDateAvailability(Room room, List<LocalDate> requestedDates) {
-        Set<LocalDate> unavailableDates = new HashSet<>(room.getUnavailableDates());
-
-        for (LocalDate date : requestedDates) {
-            if (unavailableDates.contains(date)) {
-                throw new IllegalStateException("Room is not available on date: " + date);
-            }
-        }
-    }
 
     // Остальные методы остаются без изменений
     private void validateDates(LocalDate checkIn, LocalDate checkOut) {
@@ -136,12 +143,6 @@ public class BookingService {
         }
     }
 
-    private void checkBookingOverlap(Long bookingIdToExclude, Long roomId, LocalDate checkIn, LocalDate checkOut) {
-        List<Booking> overlappingBookings = bookingRepository.findOverlappingBookings(roomId, checkIn, checkOut, bookingIdToExclude);
-        if (!overlappingBookings.isEmpty()) {
-            throw new IllegalStateException("Booking dates overlap with existing bookings for this room");
-        }
-    }
 
     public BookingResponse getBookingById(Long idBooking) {
         Booking booking = bookingRepository.findById(idBooking)

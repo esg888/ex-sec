@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -61,7 +62,11 @@ public class RoomController {
     public Page<RoomResponse> getRooms(
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "10") int size,
+            @RequestParam("checkIn") LocalDate checkIn,  // Явно указываем имя
+            @RequestParam("checkOut") LocalDate checkOut, // Явно указываем имя
             @ModelAttribute RoomFilter filter) {
+        filter.setCheckIn(checkIn);
+        filter.setCheckOut(checkOut);
         Pageable pageable = PageRequest.of(page, size);
         return roomService.findRooms(filter, pageable);
     }
