@@ -19,12 +19,14 @@ public class BookingController {
     private final BookingService bookingService;
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ResponseEntity<BookingResponse> createBooking(@RequestBody @Valid BookingRequest request) {
              BookingResponse response = bookingService.createBooking(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ResponseEntity<BookingResponse> updateBooking(@PathVariable("id") Long id,
                                                          @RequestBody @Valid BookingRequest request) {
         BookingResponse response = bookingService.updateBooking(id, request);
@@ -32,6 +34,7 @@ public class BookingController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ResponseEntity<BookingResponse> getBookingById(@PathVariable("id") Long id) {
         BookingResponse response = bookingService.getBookingById(id);
         return ResponseEntity.ok(response);
@@ -45,6 +48,7 @@ public class BookingController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('USER','ADMIN')")
     public ResponseEntity<Void> deleteBooking(@PathVariable("id") Long id) {
         bookingService.deleteBooking(id);
         return ResponseEntity.noContent().build();

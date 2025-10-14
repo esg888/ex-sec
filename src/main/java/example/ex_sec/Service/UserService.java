@@ -1,14 +1,17 @@
 package example.ex_sec.Service;
-import example.ex_sec.DTO.UserRequest;
+
 import example.ex_sec.Entity.UserEntity;
 import example.ex_sec.Entity.UserRoleEntity;
 import example.ex_sec.Mapper.UserMapper;
 import example.ex_sec.Repo.UserRepository;
+import example.ex_sec.DTO.UserRequest;
+import example.ex_sec.Statistics.RegistrationEvent;
+import example.ex_sec.Statistics.StatisticsKafkaProducer;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import java.time.Instant;
 import java.util.List;
 
 @Service
@@ -17,15 +20,23 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final StatisticsKafkaProducer statisticsKafkaProducer;
 
     public UserEntity save(UserEntity userEntity) {
         if (userEntity.getPassword() == null) {
             throw new IllegalArgumentException("Password cannot be null");
         }
         userEntity.setPassword(passwordEncoder.encode(userEntity.getPassword()));
-        // ВАЖНО: форсируем вызов setRoles (если roles не пустой)
         userEntity.setRoles(userEntity.getRoles());
-        return userRepository.save(userEntity);
+        UserEntity saved = userRepository.save(userEntity);
+
+        // Отправка события регистрации пользователя
+        RegistrationEvent event = new RegistrationEvent();
+        event.setUserId(saved.getId());
+        event.setRegisteredAt(Instant.now());
+        statisticsKafkaProducer.sendRegistrationEvent(event);
+
+        return saved;
     }
 
     public List<UserEntity> getAllUsers() {
@@ -46,9 +57,9 @@ public class UserService {
             existingUser.setPassword(passwordEncoder.encode(userRequest.getPassword()));
         }
 
-         List<UserRoleEntity> newRoles = userMapper.mapRoles(userRequest.getRoles());
+        List<UserRoleEntity> newRoles = userMapper.mapRoles(userRequest.getRoles());
 
-         existingUser.getRoles().removeIf(role ->
+        existingUser.getRoles().removeIf(role ->
                 newRoles.stream().noneMatch(r -> r.getRole().equals(role.getRole()))
         );
 

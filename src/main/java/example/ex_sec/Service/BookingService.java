@@ -10,11 +10,13 @@ import example.ex_sec.Mapper.BookingMapper;
 import example.ex_sec.Repo.BookingRepository;
 import example.ex_sec.Repo.RoomRepository;
 import example.ex_sec.Repo.UserRepository;
+import example.ex_sec.Statistics.BookingEvent;
+import example.ex_sec.Statistics.StatisticsKafkaProducer;
 import example.ex_sec.Utils.DateUtils;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -28,6 +30,7 @@ public class BookingService {
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
     private final BookingMapper bookingMapper;
+    private final StatisticsKafkaProducer statisticsKafkaProducer;
 
     public BookingResponse createBooking(BookingRequest request) {
         validateDates(request.getCheckIn(), request.getCheckOut());
@@ -38,7 +41,6 @@ public class BookingService {
         UserEntity user = userRepository.findById(request.getUserId())
                 .orElseThrow(() -> new EntityNotFoundException("User not found with id " + request.getUserId()));
 
-        // между checkIn и checkOut
         List<LocalDate> bookingDates = DateUtils.getDatesBetween(request.getCheckIn(), request.getCheckOut());
 
         checkDateAvailability(room, bookingDates);
@@ -47,9 +49,13 @@ public class BookingService {
 
         Booking booking = bookingMapper.toEntity(request, room, user);
         Booking saved = bookingRepository.save(booking);
-
         updateRoomUnavailableDates(room, bookingDates, true);
-
+        BookingEvent event = new BookingEvent();
+        event.setUserId(request.getUserId());
+        event.setCheckIn(request.getCheckIn());
+        event.setCheckOut(request.getCheckOut());
+        event.setBookedAt(Instant.now());
+        statisticsKafkaProducer.sendBookingEvent(event);
         return bookingMapper.toResponse(saved);
     }
 
@@ -84,15 +90,12 @@ public class BookingService {
 
         checkBookingOverlap(idBooking, room.getIdRoom(), request.getCheckIn(), request.getCheckOut());
 
-        // Удаляем старые даты бронирования
         List<LocalDate> oldBookingDates = DateUtils.getDatesBetween(
                 existingBooking.getCheckIn(), existingBooking.getCheckOut());
         updateRoomUnavailableDates(existingBooking.getRoomBooking(), oldBookingDates, false);
 
-        // Генерируем новые даты бронирования
         List<LocalDate> newBookingDates = DateUtils.getDatesBetween(request.getCheckIn(), request.getCheckOut());
 
-        // Проверяем доступность новых дат
         checkDateAvailability(room, newBookingDates);
 
         existingBooking.setCheckIn(request.getCheckIn());
@@ -102,7 +105,6 @@ public class BookingService {
 
         Booking updated = bookingRepository.save(existingBooking);
 
-        // Добавляем новые даты бронирования
         updateRoomUnavailableDates(room, newBookingDates, true);
 
         return bookingMapper.toResponse(updated);
@@ -112,7 +114,6 @@ public class BookingService {
         Booking booking = bookingRepository.findById(idBooking)
                 .orElseThrow(() -> new EntityNotFoundException("Booking not found with id " + idBooking));
 
-        // Удаляем даты бронирования из списка недоступных дат комнаты
         List<LocalDate> bookingDates = DateUtils.getDatesBetween(
                 booking.getCheckIn(), booking.getCheckOut());
         updateRoomUnavailableDates(booking.getRoomBooking(), bookingDates, false);
@@ -122,12 +123,10 @@ public class BookingService {
 
     private void updateRoomUnavailableDates(Room room, List<LocalDate> dates, boolean addDates) {
         if (addDates) {
-            // Добавляем даты, избегая дубликатов
             Set<LocalDate> currentDates = new HashSet<>(room.getUnavailableDates());
             currentDates.addAll(dates);
             room.setUnavailableDates(new ArrayList<>(currentDates));
         } else {
-            // Удаляем даты
             List<LocalDate> updatedDates = new ArrayList<>(room.getUnavailableDates());
             updatedDates.removeAll(dates);
             room.setUnavailableDates(updatedDates);
@@ -135,19 +134,17 @@ public class BookingService {
         roomRepository.save(room);
     }
 
-
-    // Остальные методы остаются без изменений
     private void validateDates(LocalDate checkIn, LocalDate checkOut) {
         if (checkIn == null || checkOut == null || checkIn.isAfter(checkOut) || checkIn.isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("Check-in date must be before or equal to check-out date and not in the past");
         }
     }
 
-
     public BookingResponse getBookingById(Long idBooking) {
         Booking booking = bookingRepository.findById(idBooking)
                 .orElseThrow(() -> new EntityNotFoundException("Booking not found with id " + idBooking));
-        return bookingMapper.toResponse(booking);    }
+        return bookingMapper.toResponse(booking);
+    }
 
     public List<BookingResponse> getAllBookings() {
         List<Booking> bookings = bookingRepository.findAll();
